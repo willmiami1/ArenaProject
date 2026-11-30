@@ -30,6 +30,7 @@ export function ridersForTextAudience(
   contestants: Contestant[],
   registrations: EventRegistration[],
   teams: Team[],
+  events: ArenaEvent[] = [],
 ): TextAudienceResult {
   let pool: Contestant[];
   if (audience === "roster") {
@@ -50,6 +51,12 @@ export function ridersForTextAudience(
         ids.add(team.heelerId);
       }
     });
+    // Will-call reservations count as entered for texting purposes.
+    events
+      .find((event) => event.id === audience.eventId)
+      ?.reservedSpots?.forEach((spot) => {
+        if (spot.contestantId) ids.add(spot.contestantId);
+      });
     pool = contestants.filter((contestant) => ids.has(contestant.id));
   }
   const sorted = [...pool].sort((a, b) => a.name.localeCompare(b.name));

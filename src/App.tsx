@@ -3216,8 +3216,8 @@ function TextRidersDialog({
   const audience: TextAudience =
     audienceKey === "roster" ? "roster" : { eventId: audienceKey };
   const { recipients, missingPhone } = useMemo(
-    () => ridersForTextAudience(audience, contestants, registrations, teams),
-    [audienceKey, contestants, registrations, teams], // eslint-disable-line react-hooks/exhaustive-deps
+    () => ridersForTextAudience(audience, contestants, registrations, teams, events),
+    [audienceKey, contestants, registrations, teams, events], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const phones = recipients.map((recipient) => recipient.phone);
   const apple = isAppleMessagesPlatform(navigator.userAgent);
@@ -3489,8 +3489,13 @@ function TextRidersDialog({
                       <> · <span className="text-riders-missing">{preview.optedOut.length} opted out: {preview.optedOut.map((c) => c.name).join(", ")}</span></>
                     )}
                   </p>
+                  {preview.recipients.length === 0 && eventId && !lockEvent && !needsEvent && (
+                    <p className="text-riders-note">
+                      Nobody is entered or on the will-call list for this roping yet. To send the flyer to all riders, change Recipients to “Everyone on the roster”.
+                    </p>
+                  )}
                   {preview.samples.map((sample) => (
-                    <div key={sample.contestantId} className="text-riders-sample">
+                    <div key={sample.contestantId || "sample"} className="text-riders-sample">
                       <strong>{sample.name}</strong> <span>{sample.phone}</span>
                       <pre>{sample.body}</pre>
                     </div>
