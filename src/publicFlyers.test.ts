@@ -8,8 +8,8 @@ describe("public flyer categories", () => {
   it("lists the upcoming event flyers soonest first", () => {
     expect(futureEventFlyers).toEqual([
       {
-        src: "./december-6-the-rookie-drawpot-flyer.png",
-        alt: "Destiny Ranch Arena Team Roping The Rookie flyer — Sunday December 6th, Cowboy Church 9:30 AM, rope 10:00 AM, #6 Drawpot The Rookie, must never have won more than $1,000, draw 6 for $300, add draws $50, max 10 times, 3 heads, payout scale from 50% with 50 to 99 paying teams up to 75% with 250+, buckles to first 3 places, food truck, family fun, 2549 E C 476 Bushnell FL 33513, 954-520-2631",
+        src: "./december-6-the-rookie-drawpot-flyer-v2.png",
+        alt: "Destiny Ranch Arena Team Roping The Rookie flyer — Sunday December 6th, Cowboy Church 9:30 AM, rope 10:00 AM, #6 Drawpot The Rookie, must never have won more than $1,000, draw 6 for $300, add draws $50, max 10 times, 3 heads, payout scale from 50% with 50 to 99 paying teams up to 75% with 250+, buckles to first 3 places, cash and credit card accepted, followed by a 9 Slide Round Robin 3 heads $200, presented with Tomahawk Saddlery, 2549 E C 476 Bushnell FL 33513, 954-520-2631",
       },
       {
         src: "./december-13-rope-for-doc-tribute-flyer.png",
