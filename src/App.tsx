@@ -105,9 +105,11 @@ import {
 import {
   RESERVED_RUN_CHOICES,
   RESERVED_RUN_MIN,
+  clampReservedRuns,
   reservedHeaderRuns,
   reservedHeelerRuns,
   reservedPositionForRuns,
+  reservedRunChoices,
   reservedRunTotals,
 } from "./reservedRuns";
 import { TEST_TEAM_MAX, TEST_TEAM_MIN, generateTestEntries } from "./testTeams";
@@ -2797,7 +2799,12 @@ function ReservedSpotsView({
   const headerCount = spots.filter((spot) => spot.position !== "Heeler").length;
   const heelerCount = spots.filter((spot) => spot.position !== "Header").length;
   const runTotals = reservedRunTotals(spots);
-  const formPosition = reservedPositionForRuns(form.headerRuns, form.heelerRuns);
+  // The form's runs follow the selected event's limit (1 per side in a round
+  // robin, otherwise the event's maximum runs).
+  const runChoices = event ? reservedRunChoices(event) : RESERVED_RUN_CHOICES;
+  const headerRuns = event ? clampReservedRuns(form.headerRuns, event) : form.headerRuns;
+  const heelerRuns = event ? clampReservedRuns(form.heelerRuns, event) : form.heelerRuns;
+  const formPosition = reservedPositionForRuns(headerRuns, heelerRuns);
   const contestantByName = (name: string) =>
     contestants.find(
       (item) => item.name.trim().toUpperCase() === name.trim().toUpperCase(),
@@ -2829,8 +2836,8 @@ function ReservedSpotsView({
           id: uid("reserved"),
           name,
           position: formPosition,
-          headerRuns: form.headerRuns,
-          heelerRuns: form.heelerRuns,
+          headerRuns,
+          heelerRuns,
           phone: form.phone.trim() || contestant?.phone?.trim() || "",
           notes: form.notes.trim(),
           source: "staff",
@@ -2839,7 +2846,7 @@ function ReservedSpotsView({
         },
       ],
     });
-    setForm({ name: "", headerRuns: form.headerRuns, heelerRuns: form.heelerRuns, phone: "", notes: "" });
+    setForm({ name: "", headerRuns, heelerRuns, phone: "", notes: "" });
     setAutoPhone("");
   };
   const removeSpot = (spotId: string) => {
@@ -2918,22 +2925,22 @@ function ReservedSpotsView({
             </datalist>
             <Field label="Header runs">
               <select
-                value={form.headerRuns}
+                value={headerRuns}
                 onChange={(e) => setForm({ ...form, headerRuns: Number(e.target.value) })}
               >
                 <option value={0}>None</option>
-                {RESERVED_RUN_CHOICES.map((choice) => (
+                {runChoices.map((choice) => (
                   <option value={choice} key={choice}>{choice}</option>
                 ))}
               </select>
             </Field>
             <Field label="Heeler runs">
               <select
-                value={form.heelerRuns}
+                value={heelerRuns}
                 onChange={(e) => setForm({ ...form, heelerRuns: Number(e.target.value) })}
               >
                 <option value={0}>None</option>
-                {RESERVED_RUN_CHOICES.map((choice) => (
+                {runChoices.map((choice) => (
                   <option value={choice} key={choice}>{choice}</option>
                 ))}
               </select>

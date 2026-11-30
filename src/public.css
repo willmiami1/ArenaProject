@@ -220,6 +220,11 @@
 .public-runs-select { display: grid; flex: 1 1 150px; gap: 7px; color: var(--public-cream); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 .public-signup .public-runs-select select { min-height: 46px; font-size: 15px; font-weight: 700; }
 .public-signup .public-runs-select select:disabled { opacity: .45; }
+.public-runs-check { display: flex; flex: 1 1 150px; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border: 1px solid #80674f; color: var(--public-cream); font-size: 15px; font-weight: 700; cursor: pointer; }
+.public-runs-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--public-tan); }
+.public-runs-check:has(input:disabled) { opacity: .45; cursor: default; }
+.public-runs-check:has(input:checked) { border-color: var(--public-tan); background: rgba(255, 255, 255, .06); }
+.public-runs-fieldset .public-payment-note { flex-basis: 100%; margin: 0; }
 .public-cart-total { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px; color: #17130f; background: var(--public-tan); }
 .public-cart-total span { font-size: 12px; font-weight: 800; text-transform: uppercase; }
 .public-cart-total strong { font-family: "Manrope",sans-serif; font-size: 24px; }

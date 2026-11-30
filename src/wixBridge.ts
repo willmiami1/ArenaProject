@@ -2,6 +2,7 @@ import type {
   ArenaData,
   ArenaEvent,
   ArenaMeet,
+  CompetitionType,
   Contestant,
   EventRegistration,
   Team,
@@ -145,7 +146,9 @@ export interface PublicSignupCompetition {
   name: string;
   date: string;
   startTime: string;
-  competitionType: "slide" | "round-robin" | "pick-and-draw";
+  competitionType: CompetitionType;
+  /** Runs a rider may reserve per side: 1 in a round robin, else the event's max runs. */
+  maxRuns?: number;
   registrationClosesAt: string;
   roles: Array<"Header" | "Heeler">;
   roleCapacities?: Array<{
