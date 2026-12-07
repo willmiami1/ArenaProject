@@ -8,10 +8,6 @@ describe("public flyer categories", () => {
   it("lists the upcoming event flyers soonest first", () => {
     expect(futureEventFlyers).toEqual([
       {
-        src: "./december-6-the-rookie-drawpot-flyer-v3.png",
-        alt: "Destiny Ranch Arena Team Roping The Rookie flyer — Sunday December 6th, Cowboy Church 9:30 AM, rope 10:00 AM, #6 Drawpot The Rookie, must never have won more than $1,000, draw 6 for $300, add draws $50, max 10 times, 3 heads, payout scale from 50% with 50 to 99 paying teams up to 75% with 250+, buckles to first 3 places, cash and credit card accepted, followed by a 9 Slide Round Robin 3 heads $200 capped at 6 with max 12 per side and 50% payback, pre-register at www.destinyrancharena.com, presented with Tomahawk Saddlery, 2549 E C 476 Bushnell FL 33513, 954-520-2631",
-      },
-      {
         src: "./december-13-rope-for-doc-tribute-flyer-v2.png",
         alt: "Destiny Ranch Arena Living Tribute and Fundraiser for Doc Wilber flyer — Rope for Doc, new date Sunday December 13th, Cowboy Church 9:30 AM, rope 10:00 AM, #9 Slide, $40 per roper, pick or draw, 3 heads, followed by a #9 Slide Round Robin capped at 6 with 12 per side, $200, 3 heads, 50% payback, 100% of funds donated to Doc, first 3 teams get buckles, shirts and hats, free burgers, hot dogs and beverages, donate at gofund.me/dd4c1e7e3 if you cannot attend, presented with Tomahawk Saddlery, 2549 E C 476 Bushnell FL 33513, 954-520-2631",
       },
@@ -28,6 +24,10 @@ describe("public flyer categories", () => {
 
   it("keeps the winners flyers in the past winners category, newest first", () => {
     expect(pastEventWinnerFlyers).toEqual([
+      {
+        src: "./december-6-winners-flyer.png",
+        alt: "Destiny Ranch Arena Sunday December 6 Team Roping winners flyer — #6 The Rookie, 1st Theodore Gomez & Jake Freeman, 2nd Pete Molinelli & Jimmy Willians, 3rd Dawn Falisi x Matt Lucas, Round Robin winner Kadu Amaral & Theodore Gomez, next roping Dec 13th",
+      },
       {
         src: "./october-17-winners-flyer.png",
         alt: "Destiny Ranch Arena Saturday October 17 Team Roping winners flyer — 9 Slide Round Robin, 1st Jorge Pinheiro & Hazael Rodriguez, 2nd Enrique Hernandez & Kadu Amaral, 3rd Sean Nyberge x Kadu Amaral, next roping Nov 20th",
