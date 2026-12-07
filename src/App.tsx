@@ -6924,9 +6924,11 @@ function RunDesk({
                 const hc = handicapAdjustmentSummary(selected);
                 if (!hc) return null;
                 const real =
-                  selected.status === "complete" && selected.rawTime !== null
-                    ? selected.rawTime + selected.penalties
-                    : null;
+                  rawTime && Number(rawTime) > 0
+                    ? Number(rawTime) + (Number(penalties) || 0)
+                    : selected.status === "complete" && selected.rawTime !== null
+                      ? selected.rawTime + selected.penalties
+                      : null;
                 return (
                   <div className={`run-handicap handicap-adjustment${hc.applied > 0 ? " active" : ""}`}>
                     <span>Handicap adjustment (round {handicapRound})</span>
@@ -7006,17 +7008,19 @@ function RunDesk({
                 const slide = slideRulesActive(event)
                   ? slideTimeAdjustment(event, selected, contestants)
                   : 0;
-                const finalTime = raw + penalty + slide;
+                const hcOff = handicapTimeAdjustment(event, selected, contestants, allEventTeams);
+                const finalTime = raw + penalty + slide - hcOff;
                 return (
-                  <div className="final-time-preview" aria-live="polite">
+                  <div className={`final-time-preview${hcOff > 0 ? " handicap-applied" : ""}`} aria-live="polite">
                     <div>
-                      <span>Final time</span>
+                      <span>{hcOff > 0 ? "Final time (after handicap)" : "Final time"}</span>
                       <strong>{finalTime.toFixed(2)}s</strong>
                     </div>
                     <small>
                       {raw.toFixed(2)} raw
                       {penalty > 0 ? ` + ${penalty} penalty` : ""}
                       {slide !== 0 ? ` ${slide > 0 ? "+" : "−"} ${Math.abs(slide).toFixed(1)} slide` : slideRulesActive(event) ? " · no slide" : ""}
+                      {hcOff > 0 ? ` = ${(raw + penalty + slide).toFixed(2)} real − ${hcOff.toFixed(1)} handicap` : ""}
                     </small>
                   </div>
                 );

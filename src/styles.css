@@ -492,6 +492,9 @@ main { grid-column: 2; min-width: 0; }
 .final-time-preview span { color: #8c7449; font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
 .final-time-preview strong { margin-top: 2px; color: #654718; font-family: "Manrope", sans-serif; font-size: 26px; line-height: 1.1; }
 .final-time-preview small { color: #8c7449; font-size: 11px; font-weight: 700; text-align: right; }
+.final-time-preview.handicap-applied { background: #eaf6ea; border-color: #bfe3bf; }
+.final-time-preview.handicap-applied span, .final-time-preview.handicap-applied small { color: #3f6b3f; }
+.final-time-preview.handicap-applied strong { color: #1f4d1f; }
 .app-shell .final-time-preview { background: #2a1e13; border-color: #624528; }
 .app-shell .final-time-preview strong { color: #e2b778; }
 .app-shell .final-time-preview span, .app-shell .final-time-preview small { color: #b99a6f; }
