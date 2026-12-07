@@ -145,7 +145,7 @@ export function publicScoreboardProjection(
     );
   const total = (team: Team) =>
     completedRuns(team).reduce(
-      (sum, run) => sum + (officialRunTime(event, run, contestants) ?? 0),
+      (sum, run) => sum + (officialRunTime(event, run, contestants, teams) ?? 0),
       0,
     );
   const standings = sortLedStandings(
@@ -181,7 +181,7 @@ export function publicScoreboardProjection(
       heelerName: name(team.heelerId),
       time:
         team.status === "complete"
-          ? Math.round((officialRunTime(event, team, contestants) ?? 0) * 100) / 100
+          ? Math.round((officialRunTime(event, team, contestants, teams) ?? 0) * 100) / 100
           : null,
       result: team.status === "no-time" ? noTimeLabel(team) : "",
       calls: runPenaltyLabel(team),

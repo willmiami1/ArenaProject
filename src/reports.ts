@@ -184,9 +184,10 @@ const finalTime = (
   event: ArenaEvent | undefined,
   team: Team,
   contestants: Contestant[],
+  runs?: Team[],
 ) =>
   event
-    ? officialRunTime(event, team, contestants)
+    ? officialRunTime(event, team, contestants, runs)
     : team.rawTime === null
       ? null
       : team.rawTime + team.penalties;
@@ -524,7 +525,7 @@ function teamRows(
           if (!calls) return team.penalties;
           return team.penalties > 0 ? `${team.penalties} (${calls})` : calls;
         })(),
-        time: finalTime(event, team, data.contestants) ?? "—",
+        time: finalTime(event, team, data.contestants, data.teams) ?? "—",
         status: team.scratched
           ? "Scratched"
           : team.status === "no-time"
@@ -1019,7 +1020,7 @@ function stockRows(
   return [...grouped.entries()].map(([steer, steerTeams]) => {
     const times = steerTeams
       .map((team) =>
-        finalTime(eventMap.get(team.eventId), team, data.contestants),
+        finalTime(eventMap.get(team.eventId), team, data.contestants, data.teams),
       )
       .filter((time): time is number => time !== null);
     return {
@@ -1058,7 +1059,7 @@ export function roperRankingRows(
     .forEach((team) => {
       const time =
         team.status === "complete"
-          ? finalTime(eventMap.get(team.eventId), team, data.contestants)
+          ? finalTime(eventMap.get(team.eventId), team, data.contestants, data.teams)
           : null;
       [team.headerId, team.heelerId].forEach((contestantId) => {
         const entry = stats.get(contestantId) ?? {
@@ -1161,7 +1162,7 @@ export function highPointRoperRows(
     .forEach((team) => {
       const time =
         team.status === "complete"
-          ? finalTime(eventMap.get(team.eventId), team, data.contestants)
+          ? finalTime(eventMap.get(team.eventId), team, data.contestants, data.teams)
           : null;
       (
         [
@@ -1476,10 +1477,10 @@ export function generateReport(
   const completeTeams = teams.filter(
     (team) =>
       team.status === "complete" &&
-      finalTime(eventMap.get(team.eventId), team, data.contestants) !== null,
+      finalTime(eventMap.get(team.eventId), team, data.contestants, data.teams) !== null,
   );
   const times = completeTeams
-    .map((team) => finalTime(eventMap.get(team.eventId), team, data.contestants))
+    .map((team) => finalTime(eventMap.get(team.eventId), team, data.contestants, data.teams))
     .filter((time): time is number => time !== null);
   const financials = events.map((event) =>
     eventFinancials(event, data.teams, data.registrations, data.contestants),
@@ -1517,7 +1518,7 @@ export function generateReport(
     rows = events.map((event) => {
       const eventTeams = data.teams.filter((team) => team.eventId === event.id);
       const eventTimes = eventTeams
-        .map((team) => finalTime(event, team, data.contestants))
+        .map((team) => finalTime(event, team, data.contestants, data.teams))
         .filter((time): time is number => time !== null);
       const eventFinance = eventFinancials(
         event,

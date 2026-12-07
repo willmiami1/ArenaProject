@@ -469,6 +469,9 @@ main { grid-column: 2; min-width: 0; }
 .active-team i { color: #a5ada8; font-family: Georgia, serif; }
 .run-handicap { display: flex; align-items: center; justify-content: space-between; margin: -12px 0 18px; padding: 8px 11px; color: var(--muted); background: #f7f9f7; border-radius: 6px; font-size: 9px; text-transform: uppercase; letter-spacing: .05em; }
 .run-handicap strong { color: var(--green); font-family: "Manrope", sans-serif; font-size: 12px; }
+.run-handicap.handicap-adjustment { gap: 12px; }
+.run-handicap.handicap-adjustment strong { text-align: right; text-transform: none; letter-spacing: 0; }
+.run-handicap.handicap-adjustment.active { background: #eaf6ea; border: 1px solid #bfe3bf; }
 .prediction-close-button { width: 100%; min-height: 48px; margin: -8px 0 18px; padding: 9px 14px; color: #fff; background: #9a342d; border: 1px solid #bd554d; border-radius: 6px; font-size: 10px; font-weight: 900; line-height: 1.25; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
 .prediction-close-button:hover { background: #b13f36; }
 .prediction-close-button.closed,.prediction-close-button:disabled { color: #d7c9b7; background: #4b4138; border-color: #6e6053; cursor: default; }

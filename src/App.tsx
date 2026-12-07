@@ -194,6 +194,10 @@ import {
   stageTeams,
   teamEligibleForCompetition,
   teamHandicapTotal,
+  caughtEveryPriorSteer,
+  handicapAdjustmentCredit,
+  handicapAdjustmentRound,
+  handicapTimeAdjustment,
 } from "./competition";
 import { clearSpectatorScoreboard, clearTeamPredictions, spectatorLeaderboard } from "./spectatorPredictions";
 import { normalizeHorseNames } from "./contestantHorses";
@@ -345,7 +349,7 @@ const teamQualifiedTotal = (
       (total, run) =>
         total +
         (event
-          ? (officialRunTime(event, run, contestants) ?? 0)
+          ? (officialRunTime(event, run, contestants, teams) ?? 0)
           : run.rawTime! + run.penalties),
       0,
     );
@@ -1689,7 +1693,7 @@ function LivestreamScreen({
     roundTeams.find((team) => team.status === "ready");
   const heldRunTime =
     heldTeam && heldTeam.status === "complete"
-      ? officialRunTime(event, heldTeam, data.contestants)
+      ? officialRunTime(event, heldTeam, data.contestants, data.teams)
       : null;
   const heldTotal =
     heldTeam && heldTeam.status === "complete"
@@ -1931,7 +1935,7 @@ function LedLeaderboard({
     ) ?? defaultCurrentTeam;
   const ledHeldRunTime =
     ledHeldTeam && ledHeldTeam.status === "complete"
-      ? officialRunTime(event, ledHeldTeam, data.contestants)
+      ? officialRunTime(event, ledHeldTeam, data.contestants, data.teams)
       : null;
   const ledHeldTotal =
     ledHeldTeam && ledHeldTeam.status === "complete"
@@ -2207,8 +2211,8 @@ function Overview({
     .filter((team) => team.status === "complete" && team.rawTime !== null)
     .sort((a, b) =>
       event
-        ? (officialRunTime(event, a, contestants) ?? 0) -
-          (officialRunTime(event, b, contestants) ?? 0)
+        ? (officialRunTime(event, a, contestants, eventTeams) ?? 0) -
+          (officialRunTime(event, b, contestants, eventTeams) ?? 0)
         : 0,
     )
     .slice(0, 3);
@@ -2233,7 +2237,7 @@ function Overview({
       <section className="stat-grid">
         <Stat icon={UsersRound} label="Teams entered" value={eventTeams.length} detail={`${contestants.length} riders on file`} />
         <Stat icon={Check} label="Runs completed" value={completed.length} detail={`${Math.max(eventTeams.length - completed.length, 0)} still to rope`} />
-        <Stat icon={Clock3} label="Fast time" value={standings[0] && event ? `${(officialRunTime(event, standings[0], contestants) ?? 0).toFixed(2)}s` : "--"} detail={standings[0] ? `${rider(standings[0].headerId)} / ${rider(standings[0].heelerId)}` : "Waiting on results"} />
+        <Stat icon={Clock3} label="Fast time" value={standings[0] && event ? `${(officialRunTime(event, standings[0], contestants, eventTeams) ?? 0).toFixed(2)}s` : "--"} detail={standings[0] ? `${rider(standings[0].headerId)} / ${rider(standings[0].heelerId)}` : "Waiting on results"} />
         <Stat icon={CircleDollarSign} label="Entry pot" value={`$${(paidEntries * (event?.entryFee ?? 0)).toLocaleString()}`} detail={`$${event?.entryFee ?? 0} per paid entry`} />
       </section>
 
@@ -2269,7 +2273,7 @@ function Overview({
                   <strong>{rider(team.headerId)} <em>&</em> {rider(team.heelerId)}</strong>
                   <small>Draw #{team.drawPosition}{` · ${runResultDetail(team)}`}</small>
                 </div>
-                <b>{event ? (officialRunTime(event, team, contestants) ?? 0).toFixed(2) : "—"}</b>
+                <b>{event ? (officialRunTime(event, team, contestants, eventTeams) ?? 0).toFixed(2) : "—"}</b>
               </div>
             ))}
             {!standings.length && <EmptyState text="Completed runs will appear here." />}
@@ -2586,6 +2590,7 @@ function EventForm({
     handicapTotal: (event?.handicapTotal ?? 20).toString(),
     slideNumber: (event?.slideNumber ?? 10).toString(),
     slideRulesEnabled: event?.slideRulesEnabled ?? false,
+    handicapAdjustmentsEnabled: event?.handicapAdjustmentsEnabled ?? false,
     maxContestantHandicap: (event?.maxContestantHandicap ?? 10).toString(),
     timeLimit: (event?.timeLimit ?? 30).toString(),
     rounds: (event?.rounds ?? 1).toString(),
@@ -2641,6 +2646,8 @@ function EventForm({
       slideNumber: Number(form.slideNumber) || 10,
       slideRulesEnabled:
         form.competitionType === "round-robin" && form.slideRulesEnabled,
+      handicapAdjustmentsEnabled:
+        (Number(form.rounds) || 1) > 1 && form.handicapAdjustmentsEnabled,
       maxContestantHandicap: Number(form.maxContestantHandicap) || 0,
       timeLimit: Number(form.timeLimit) || 0,
       rounds: Number(form.rounds) || 1,
@@ -2703,6 +2710,9 @@ function EventForm({
         <Field label="Number of rounds"><input required type="number" min="1" value={form.rounds} onChange={(e) => setForm({ ...form, rounds: e.target.value })} /></Field>
         <Field label="Short Go teams (final round)"><input type="number" min="0" step="1" value={form.shortGoTeams} onChange={(e) => setForm({ ...form, shortGoTeams: e.target.value })} disabled={Number(form.rounds) < 2} /><small>Enter the maximum teams advancing to the final round. Use 0 for all qualified teams.</small></Field>
         <Field label="Progressive after round"><select value={form.progressiveAfterRound} onChange={(e) => setForm({ ...form, progressiveAfterRound: e.target.value })}><option value="0">Not progressive</option>{Array.from({ length: Math.max(Number(form.rounds), 1) }, (_, index) => <option value={index + 1} key={index + 1}>Round {index + 1}</option>)}</select></Field>
+        {Number(form.rounds) > 1 && (
+          <label className="toggle-row"><input type="checkbox" checked={form.handicapAdjustmentsEnabled} onChange={(e) => setForm({ ...form, handicapAdjustmentsEnabled: e.target.checked })} /><span><strong>Handicap Adjustments</strong><small>Last round before the short round: teams that caught every steer get 0.5 seconds off per 0.5 handicap under the #{form.handicapTotal || "cap"} max. Deduction only — time is never added.</small></span></label>
+        )}
       </div>
       <h4 className="form-section-title">Fees and payouts</h4>
       <div className="form-grid">
@@ -5934,6 +5944,21 @@ function RunDesk({
     if (!event || Boolean(event.holdShortRoundTeam) === enabled) return;
     onUpdateEvent({ ...event, holdShortRoundTeam: enabled });
   };
+  const handicapAdjustmentsOn = Boolean(event?.handicapAdjustmentsEnabled);
+  const handicapRound = event ? handicapAdjustmentRound(event) : 0;
+  const isHandicapAdjustmentStage =
+    handicapAdjustmentsOn && handicapRound > 0 && activeRound === handicapRound;
+  const setHandicapAdjustments = (enabled: boolean) => {
+    if (!event || Boolean(event.handicapAdjustmentsEnabled) === enabled) return;
+    onUpdateEvent({ ...event, handicapAdjustmentsEnabled: enabled });
+  };
+  const handicapAdjustmentSummary = (team: Team) => {
+    if (!event || !isHandicapAdjustmentStage || team.round !== handicapRound) return null;
+    const credit = handicapAdjustmentCredit(event, team, contestants);
+    const caughtAll = caughtEveryPriorSteer(team, allEventTeams);
+    const teamHc = teamHandicapTotal(team.headerId, team.heelerId, contestants);
+    return { credit, caughtAll, teamHc, cap: event.handicapTotal ?? 0, applied: caughtAll ? credit : 0 };
+  };
   const releaseHeldTeam = () => {
     if (!heldTeam) return;
     const following = teamAfter(heldTeam);
@@ -6006,9 +6031,13 @@ function RunDesk({
     const parts = Array.from({ length: team.round }, (_, index) => {
       const round = index + 1;
       const run = runs.find((item) => item.round === round);
+      const hcOff =
+        run?.status === "complete" && run.rawTime !== null && event
+          ? handicapTimeAdjustment(event, run, contestants, allEventTeams)
+          : 0;
       const time =
         run?.status === "complete" && run.rawTime !== null
-          ? (officialRunTime(event!, run, contestants) ?? 0).toFixed(2)
+          ? `${(officialRunTime(event!, run, contestants, allEventTeams) ?? 0).toFixed(2)}${hcOff > 0 ? ` (${(run.rawTime + run.penalties).toFixed(2)} −${hcOff.toFixed(1)} HC)` : ""}`
           : run?.status === "no-time"
             ? run.noTimeReason === "header"
               ? "Head miss"
@@ -6436,9 +6465,12 @@ function RunDesk({
       penalties: Number(penalties),
     };
     const total = event
-      ? (officialRunTime(event, previewTeam, contestants) ?? 0)
+      ? (officialRunTime(event, previewTeam, contestants, allEventTeams) ?? 0)
       : Number(rawTime) + Number(penalties);
-    const exceededLimit = status === "complete" && event && total > event.timeLimit;
+    // A handicap deduction never rescues a run that beat the clock limit.
+    const realTotal = Number(rawTime) + Number(penalties);
+    const exceededLimit =
+      status === "complete" && event && Math.max(total, realTotal) > event.timeLimit;
     onSave(selected.id, {
       status: exceededLimit ? "no-time" : status,
       rawTime: status === "complete" ? Number(rawTime) : null,
@@ -6875,6 +6907,41 @@ function RunDesk({
               {event && slideRulesActive(event) && (
                <div className="run-handicap"><span>Slide adjustment (round 1 only)</span><strong>{slideAdjustmentLabel(selected)} · Slide #{event.slideNumber ?? 10}</strong></div>
               )}
+              {event && roundCount > 1 && (
+                <label className="toggle-row hold-team-toggle">
+                  <input
+                    type="checkbox"
+                    checked={handicapAdjustmentsOn}
+                    onChange={(e) => setHandicapAdjustments(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Handicap Adjustments</strong>
+                    <small>Round {handicapRound} (last round before the short round): teams that caught every steer get 0.5s off per 0.5 handicap under #{event.handicapTotal ?? 0}. Deduction only — never adds time.</small>
+                  </span>
+                </label>
+              )}
+              {(() => {
+                const hc = handicapAdjustmentSummary(selected);
+                if (!hc) return null;
+                const real =
+                  selected.status === "complete" && selected.rawTime !== null
+                    ? selected.rawTime + selected.penalties
+                    : null;
+                return (
+                  <div className={`run-handicap handicap-adjustment${hc.applied > 0 ? " active" : ""}`}>
+                    <span>Handicap adjustment (round {handicapRound})</span>
+                    <strong>
+                      {hc.credit <= 0
+                        ? `None · HC ${hc.teamHc} is at the #${hc.cap} max`
+                        : !hc.caughtAll
+                          ? `None · missed a steer in an earlier round (−${hc.credit.toFixed(1)}s not applied)`
+                          : real !== null
+                            ? `−${hc.applied.toFixed(1)}s · real ${real.toFixed(2)} → adjusted ${(real - hc.applied).toFixed(2)} · HC ${hc.teamHc} / ${hc.cap}`
+                            : `−${hc.credit.toFixed(1)}s off this run · HC ${hc.teamHc} / ${hc.cap} · caught every steer`}
+                    </strong>
+                  </div>
+                );
+              })()}
               {event && isShortRoundStage && (
                 <label className="toggle-row hold-team-toggle">
                   <input
@@ -6892,7 +6959,7 @@ function RunDesk({
                 <div className="notice held-team-notice" aria-live="polite">
                   <div>
                     <strong>Holding Team #{heldTeam.originalTeamNumber ?? heldTeam.drawPosition} on the screens</strong>
-                    <span>{runResultDetail(heldTeam)}{heldTeam.status === "complete" && heldTeam.rawTime !== null ? ` · ${(officialRunTime(event!, heldTeam, contestants) ?? 0).toFixed(2)}s` : ""} · Click the next team in the order when the replay is done.</span>
+                    <span>{runResultDetail(heldTeam)}{heldTeam.status === "complete" && heldTeam.rawTime !== null ? ` · ${(officialRunTime(event!, heldTeam, contestants, allEventTeams) ?? 0).toFixed(2)}s` : ""} · Click the next team in the order when the replay is done.</span>
                   </div>
                   <button className="primary" onClick={releaseHeldTeam}>
                     {heldNextTeam ? <>Show Team #{heldNextTeam.originalTeamNumber ?? heldNextTeam.drawPosition} <ChevronRight size={16} /></> : "Round complete"}
@@ -7018,7 +7085,7 @@ function RunDesk({
               >
                 <button className="queue-team-select" onClick={() => chooseTeam(team)}>
                   <span className="draw-number">{eventTeams.length > 1 && <GripVertical className="draw-drag-handle" size={14} />}{team.originalTeamNumber ?? team.drawPosition}</span>
-                  <span className="queue-team-name"><strong>{rider(team.headerId)} & {rider(team.heelerId)} <b className={`team-source-inline ${team.generated ? "draw" : "pick"}`}>{team.generated ? "DRAW" : "PICK"}</b></strong><small className="queue-handicap-details">Header HC {headerHandicap(team)} · Heeler HC {heelerHandicap(team)} · Total HC {teamHandicapTotal(team.headerId, team.heelerId, contestants)}{event && slideRulesActive(event) ? ` · Slide ${slideAdjustmentLabel(team)}` : ""}</small><small>{team.headerFreeRun || team.heelerFreeRun ? "FREE RUN · " : ""}{repeatedRunDeskTeamKeys.has(`${team.headerId}|${team.heelerId}`) ? "REPEAT TEAM · " : ""}{team.status === "complete" && event ? `${(officialRunTime(event, team, contestants) ?? 0).toFixed(2)} seconds${runPenaltyLabel(team) ? ` · ${runPenaltyLabel(team)}` : ""}` : team.status === "no-time" ? runResultDetail(team) : team.reRun ? "PENDING RE-RUN · Picks cleared" : team.rolled ? "ROLLED · Waiting" : "Not run yet"}</small>{activeRound > 1 && <small className="cumulative-times">{cumulativeRunLabel(team)}</small>}</span>
+                  <span className="queue-team-name"><strong>{rider(team.headerId)} & {rider(team.heelerId)} <b className={`team-source-inline ${team.generated ? "draw" : "pick"}`}>{team.generated ? "DRAW" : "PICK"}</b></strong><small className="queue-handicap-details">Header HC {headerHandicap(team)} · Heeler HC {heelerHandicap(team)} · Total HC {teamHandicapTotal(team.headerId, team.heelerId, contestants)}{event && slideRulesActive(event) ? ` · Slide ${slideAdjustmentLabel(team)}` : ""}</small><small>{team.headerFreeRun || team.heelerFreeRun ? "FREE RUN · " : ""}{repeatedRunDeskTeamKeys.has(`${team.headerId}|${team.heelerId}`) ? "REPEAT TEAM · " : ""}{team.status === "complete" && event ? `${(officialRunTime(event, team, contestants, allEventTeams) ?? 0).toFixed(2)} seconds${runPenaltyLabel(team) ? ` · ${runPenaltyLabel(team)}` : ""}` : team.status === "no-time" ? runResultDetail(team) : team.reRun ? "PENDING RE-RUN · Picks cleared" : team.rolled ? "ROLLED · Waiting" : "Not run yet"}</small>{activeRound > 1 && <small className="cumulative-times">{cumulativeRunLabel(team)}</small>}</span>
                 </button>
                 {team.status === "ready" && (
                   <button className={`roll-team-button ${team.rolled ? "active" : ""}`} onClick={() => toggleRolled(team)}>
@@ -7197,7 +7264,7 @@ function exportResultsCsv(
     ? teams.filter((team) => team.round === round)
     : teams;
   const rows = [
-    ["Draw", "Round", "Rounds Completed", "Header", "Heeler", "Current Round Raw Time", "Penalty", "Slide Adjustment", "Run Total", "Total Time", "Status", "Notes"],
+    ["Draw", "Round", "Rounds Completed", "Header", "Heeler", "Current Round Raw Time", "Penalty", "Slide Adjustment", "Handicap Adjustment", "Run Total", "Total Time", "Status", "Notes"],
     ...displayedTeams.map((team) => {
       const completedRuns = teams.filter(
         (run) =>
@@ -7215,10 +7282,11 @@ function exportResultsCsv(
         team.rawTime ?? "",
         team.penalties,
         slideTimeAdjustment(event, team, contestants),
-        officialRunTime(event, team, contestants) ?? "",
+        -handicapTimeAdjustment(event, team, contestants, teams),
+        officialRunTime(event, team, contestants, teams) ?? "",
         completedRuns.reduce(
           (total, run) =>
-            total + (officialRunTime(event, run, contestants) ?? 0),
+            total + (officialRunTime(event, run, contestants, teams) ?? 0),
           0,
         ),
         team.status,

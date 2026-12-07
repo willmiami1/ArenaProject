@@ -40,7 +40,7 @@ export function aggregateStandings(
         (team) => team.status === "complete" && team.rawTime !== null,
       );
       const total = completed.reduce(
-        (sum, team) => sum + (officialRunTime(event, team, contestants) ?? 0),
+        (sum, team) => sum + (officialRunTime(event, team, contestants, allTeams) ?? 0),
         0,
       );
       const qualified =

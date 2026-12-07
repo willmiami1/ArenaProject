@@ -84,6 +84,12 @@ export interface ArenaEvent {
    * instead of auto-advancing when the result is saved.
    */
   holdShortRoundTeam?: boolean;
+  /**
+   * Handicap Adjustments: on the last round before the short round, teams
+   * that caught every steer get 0.5s per 0.5 handicap point they are under
+   * the roping's handicap cap deducted from that round's time. Never adds.
+   */
+  handicapAdjustmentsEnabled?: boolean;
   /** Teams per rotation; 0 or undefined means the roping runs without rotations. */
   rotationSize?: number;
   activeRotation?: number;

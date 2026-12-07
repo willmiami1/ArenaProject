@@ -192,20 +192,125 @@ export function slideTimeAdjustment(
 export function officialRunTime(
   event: Pick<
     ArenaEvent,
-    "competitionType" | "slideNumber" | "slideRulesEnabled"
+    | "competitionType"
+    | "slideNumber"
+    | "slideRulesEnabled"
+    | "handicapAdjustmentsEnabled"
+    | "handicapTotal"
+    | "rounds"
   >,
   team: Pick<
     Team,
-    "round" | "headerId" | "heelerId" | "rawTime" | "penalties"
+    | "round"
+    | "headerId"
+    | "heelerId"
+    | "rawTime"
+    | "penalties"
+    | "eventId"
+    | "headerEntryNumber"
+    | "heelerEntryNumber"
   >,
   contestants: Contestant[],
+  runs?: HandicapAdjustmentRun[],
 ) {
   if (team.rawTime === null) return null;
   return (
     team.rawTime +
     team.penalties +
-    slideTimeAdjustment(event, team, contestants)
+    slideTimeAdjustment(event, team, contestants) -
+    handicapTimeAdjustment(event, team, contestants, runs)
   );
+}
+
+// Handicap Adjustments: a deduction-only time credit on the last round
+// before the short round. A team under the roping's handicap cap gets 0.5s
+// off per 0.5 handicap point, provided it caught every steer in the rounds
+// leading up to the short round. Entry teams above the cap can't enter, so
+// this never adds time.
+export const handicapAdjustmentsActive = (
+  event: Pick<ArenaEvent, "handicapAdjustmentsEnabled" | "rounds">,
+) => event.handicapAdjustmentsEnabled === true && Number(event.rounds) > 1;
+
+export const handicapAdjustmentRound = (event: Pick<ArenaEvent, "rounds">) =>
+  Math.max(1, Number(event.rounds) - 1);
+
+export type HandicapAdjustmentRun = Pick<
+  Team,
+  | "eventId"
+  | "headerId"
+  | "heelerId"
+  | "headerEntryNumber"
+  | "heelerEntryNumber"
+  | "round"
+  | "status"
+  | "rawTime"
+  | "scratched"
+>;
+
+const sameEntry = (
+  left: Pick<Team, "eventId" | "headerId" | "heelerId" | "headerEntryNumber" | "heelerEntryNumber">,
+  right: Pick<Team, "eventId" | "headerId" | "heelerId" | "headerEntryNumber" | "heelerEntryNumber">,
+) =>
+  left.eventId === right.eventId &&
+  left.headerId === right.headerId &&
+  left.heelerId === right.heelerId &&
+  (left.headerEntryNumber ?? 1) === (right.headerEntryNumber ?? 1) &&
+  (left.heelerEntryNumber ?? 1) === (right.heelerEntryNumber ?? 1);
+
+// Seconds the team is credited under the cap (always >= 0), regardless of
+// round or catches. Used for the Run Desk read-out.
+export function handicapAdjustmentCredit(
+  event: Pick<ArenaEvent, "handicapTotal">,
+  team: Pick<Team, "headerId" | "heelerId">,
+  contestants: Contestant[],
+) {
+  const under =
+    Number(event.handicapTotal ?? 0) -
+    teamHandicapTotal(team.headerId, team.heelerId, contestants);
+  if (!Number.isFinite(under) || under <= 0) return 0;
+  return Math.floor(under * 2) / 2;
+}
+
+// Whether the team caught every steer in the rounds before `round`. When no
+// run history is supplied the credit is assumed earned.
+export function caughtEveryPriorSteer(
+  team: Pick<Team, "eventId" | "headerId" | "heelerId" | "headerEntryNumber" | "heelerEntryNumber" | "round">,
+  runs?: HandicapAdjustmentRun[],
+) {
+  if (!runs) return true;
+  for (let round = 1; round < team.round; round += 1) {
+    const run = runs.find(
+      (candidate) =>
+        candidate.round === round &&
+        !candidate.scratched &&
+        sameEntry(candidate, team),
+    );
+    if (!run || run.status !== "complete" || run.rawTime === null) return false;
+  }
+  return true;
+}
+
+export function handicapTimeAdjustment(
+  event: Pick<
+    ArenaEvent,
+    "handicapAdjustmentsEnabled" | "handicapTotal" | "rounds"
+  >,
+  team: Pick<
+    Team,
+    | "round"
+    | "headerId"
+    | "heelerId"
+    | "eventId"
+    | "headerEntryNumber"
+    | "heelerEntryNumber"
+  >,
+  contestants: Contestant[],
+  runs?: HandicapAdjustmentRun[],
+) {
+  if (!handicapAdjustmentsActive(event)) return 0;
+  if (team.round !== handicapAdjustmentRound(event)) return 0;
+  if (!caughtEveryPriorSteer(team, runs)) return 0;
+  return handicapAdjustmentCredit(event, team, contestants);
 }
 
 const shuffle = <T,>(items: T[]) =>
@@ -1547,7 +1652,7 @@ function syncShortGoFinalists(
           (sum, team) =>
             sum +
             (event
-              ? (officialRunTime(event, team, contestants) ?? 0)
+              ? (officialRunTime(event, team, contestants, teams) ?? 0)
               : (team.rawTime ?? 0) + team.penalties),
           0,
         ),
