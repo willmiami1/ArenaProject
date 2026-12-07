@@ -217,6 +217,19 @@ export function riderPostingHtml(
     })
     .join("");
   const riders = { length: byRotation ? totalRiders : riderBlocksFor(included).riderCount };
+  const headerCount = new Set(included.map((team) => team.headerId)).size;
+  const heelerCount = new Set(included.map((team) => team.heelerId)).size;
+  const freeRunCount = included.reduce(
+    (total, team) =>
+      total + Number(Boolean(team.headerFreeRun)) + Number(Boolean(team.heelerFreeRun)),
+    0,
+  );
+  const summary = `<ul class="summary">
+    <li><span>Headers</span><strong>${headerCount}</strong></li>
+    <li><span>Heelers</span><strong>${heelerCount}</strong></li>
+    <li><span>Teams</span><strong>${included.length}</strong></li>
+    <li><span>Free runs</span><strong>${freeRunCount}</strong></li>
+  </ul>`;
 
   return `<!doctype html>
 <html>
@@ -233,6 +246,10 @@ export function riderPostingHtml(
     .rotation-title { margin: 16px 0 0; padding: 8px 12px; color: #fff; background: #285f46; border-radius: 6px; font-size: 18px; text-transform: uppercase; }
     .rotation-title small { margin-left: 10px; font-size: 11px; font-weight: 400; text-transform: none; opacity: .85; }
     .page-break { break-before: page; page-break-before: always; }
+    .summary { display: flex; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .summary li { flex: 1; padding: 8px 12px; border: 1px solid #c9d1cc; border-radius: 6px; background: #f3f6f4; }
+    .summary span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #4a5a52; }
+    .summary strong { font-size: 22px; }
   </style>
 </head>
 <body>
@@ -243,6 +260,7 @@ export function riderPostingHtml(
     </div>
     <strong>Rider Posting List${byRotation ? ` · ${rotations.length} rotations` : ""}</strong>
   </header>
+  ${summary}
   ${groupSections}
   <footer><span>Destiny Ranch Arena · Post at the arena. Free runs are shown in bold.${byRotation ? " Each rotation prints on its own page." : ""}</span><span>${riders.length} riders · ${included.length} teams</span></footer>
 </body>

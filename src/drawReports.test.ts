@@ -138,6 +138,26 @@ describe("rider posting report", () => {
     expect(html).toContain(".rider li.free-run { font-weight: 700; }");
   });
 
+  it("summarizes headers, heelers, teams and free runs at the top", () => {
+    const html = riderPostingHtml(
+      event,
+      [
+        team({ id: "t1", drawPosition: 1, headerFreeRun: true }),
+        team({ id: "t2", drawPosition: 2, headerId: "cy", heelerId: "bo", heelerFreeRun: true }),
+        team({ id: "t3", drawPosition: 3, headerId: "ada", heelerId: "cy" }),
+      ],
+      contestants,
+    );
+
+    const summaryStart = html.indexOf('<ul class="summary">');
+    expect(summaryStart).toBeGreaterThan(-1);
+    expect(summaryStart).toBeLessThan(html.indexOf('<div class="riders">'));
+    expect(html).toContain("<li><span>Headers</span><strong>2</strong></li>");
+    expect(html).toContain("<li><span>Heelers</span><strong>2</strong></li>");
+    expect(html).toContain("<li><span>Teams</span><strong>3</strong></li>");
+    expect(html).toContain("<li><span>Free runs</span><strong>2</strong></li>");
+  });
+
   it("uses the original team number when the draw has been renumbered", () => {
     const html = riderPostingHtml(
       event,
@@ -212,8 +232,9 @@ describe("reserved runs", () => {
     expect(reservedPositionForRuns(0, 0)).toBeNull();
   });
 
-  it("clamps runs to 2–12 and treats legacy spots as the minimum", () => {
-    expect(normalizeReservedRuns(1)).toBe(2);
+  it("caps stored runs at 12 and treats legacy spots as the minimum", () => {
+    // A stored 1 is a valid round-robin spot, so it is kept as-is.
+    expect(normalizeReservedRuns(1)).toBe(1);
     expect(normalizeReservedRuns(20)).toBe(12);
     expect(normalizeReservedRuns("x")).toBe(0);
     expect(reservedHeaderRuns({ position: "Both" })).toBe(2);
