@@ -7009,20 +7009,48 @@ function RunDesk({
                   ? slideTimeAdjustment(event, selected, contestants)
                   : 0;
                 const hcOff = handicapTimeAdjustment(event, selected, contestants, allEventTeams);
-                const finalTime = raw + penalty + slide - hcOff;
+                const runTime = raw + penalty + slide;
+                const finalTime = runTime - hcOff;
+                // Prior rounds' official times (this round excluded). Only
+                // meaningful when the team caught every earlier steer.
+                const priorRuns = entryRuns(selected).filter((run) => run.round < selected.round);
+                const priorMissed = priorRuns.some((run) => run.status === "no-time");
+                const priorTotal = priorRuns.reduce(
+                  (sum, run) =>
+                    run.status === "complete" && run.rawTime !== null
+                      ? sum + (officialRunTime(event, run, contestants, allEventTeams) ?? 0)
+                      : sum,
+                  0,
+                );
+                const showTotal = selected.round > 1 && !priorMissed;
+                const headCount = priorRuns.filter((run) => run.status === "complete").length + 1;
                 return (
-                  <div className={`final-time-preview${hcOff > 0 ? " handicap-applied" : ""}`} aria-live="polite">
-                    <div>
-                      <span>{hcOff > 0 ? "Final time (after handicap)" : "Final time"}</span>
-                      <strong>{finalTime.toFixed(2)}s</strong>
+                  <>
+                    <div className={`final-time-preview${hcOff > 0 ? " handicap-applied" : ""}`} aria-live="polite">
+                      <div>
+                        <span>{hcOff > 0 ? "This run (after handicap)" : "This run"}</span>
+                        <strong>{finalTime.toFixed(2)}s</strong>
+                      </div>
+                      <small>
+                        {raw.toFixed(2)} raw
+                        {penalty > 0 ? ` + ${penalty} penalty` : ""}
+                        {slide !== 0 ? ` ${slide > 0 ? "+" : "−"} ${Math.abs(slide).toFixed(1)} slide` : slideRulesActive(event) ? " · no slide" : ""}
+                        {hcOff > 0 ? ` = ${runTime.toFixed(2)} real − ${hcOff.toFixed(1)} handicap` : ""}
+                      </small>
                     </div>
-                    <small>
-                      {raw.toFixed(2)} raw
-                      {penalty > 0 ? ` + ${penalty} penalty` : ""}
-                      {slide !== 0 ? ` ${slide > 0 ? "+" : "−"} ${Math.abs(slide).toFixed(1)} slide` : slideRulesActive(event) ? " · no slide" : ""}
-                      {hcOff > 0 ? ` = ${(raw + penalty + slide).toFixed(2)} real − ${hcOff.toFixed(1)} handicap` : ""}
-                    </small>
-                  </div>
+                    {showTotal && (
+                      <div className={`final-time-preview total-time-preview${hcOff > 0 ? " handicap-applied" : ""}`} aria-live="polite">
+                        <div>
+                          <span>Total on {headCount} head{hcOff > 0 ? " (after handicap)" : ""}{isHandicapAdjustmentStage ? " · short round seed" : ""}</span>
+                          <strong>{(priorTotal + finalTime).toFixed(2)}s</strong>
+                        </div>
+                        <small>
+                          {priorTotal.toFixed(2)} prior + {runTime.toFixed(2)} this run
+                          {hcOff > 0 ? ` = ${(priorTotal + runTime).toFixed(2)} real − ${hcOff.toFixed(1)} handicap` : ""}
+                        </small>
+                      </div>
+                    )}
+                  </>
                 );
               })()}
               <Field label="Run notes"><input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional note" /></Field>
