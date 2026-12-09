@@ -8,8 +8,8 @@ describe("public flyer categories", () => {
   it("lists the upcoming event flyers soonest first", () => {
     expect(futureEventFlyers).toEqual([
       {
-        src: "./december-13-rope-for-doc-tribute-flyer-v2.png",
-        alt: "Destiny Ranch Arena Living Tribute and Fundraiser for Doc Wilber flyer — Rope for Doc, new date Sunday December 13th, Cowboy Church 9:30 AM, rope 10:00 AM, #9 Slide, $40 per roper, pick or draw, 3 heads, followed by a #9 Slide Round Robin capped at 6 with 12 per side, $200, 3 heads, 50% payback, 100% of funds donated to Doc, first 3 teams get buckles, shirts and hats, free burgers, hot dogs and beverages, donate at gofund.me/dd4c1e7e3 if you cannot attend, presented with Tomahawk Saddlery, 2549 E C 476 Bushnell FL 33513, 954-520-2631",
+        src: "./december-12-rope-for-doc-tribute-flyer.png",
+        alt: "Destiny Ranch Arena Memorial Tribute and Fundraiser for Doc Wilber flyer — Rope for Doc, new date Saturday December 12th, Cowboy Church 9:30 AM, rope 10:00 AM, #9 Slide, $40 per roper, pick or draw, 3 heads, followed by a #9 Slide Round Robin capped at 6 with 12 per side, $200, 3 heads, 50% payback, all proceeds go to Doc's family, buckles, shirts and hats to best 3 teams, free burgers, hot dogs and beverages, donate at gofund.me/dd4c1e7e3 if you cannot attend, presented with Tomahawk Saddlery, 2549 E C 476 Bushnell FL 33513, 954-520-2631",
       },
       {
         src: "./december-20-christmas-roping-flyer.png",
