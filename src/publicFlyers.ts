@@ -5,20 +5,16 @@ export interface PublicFlyer {
 
 export const futureEventFlyers: PublicFlyer[] = [
   {
-    src: "./december-12-rope-for-doc-tribute-flyer.png",
-    alt: "Destiny Ranch Arena Memorial Tribute and Fundraiser for Doc Wilber flyer — Rope for Doc, new date Saturday December 12th, Cowboy Church 9:30 AM, rope 10:00 AM, #9 Slide, $40 per roper, pick or draw, 3 heads, followed by a #9 Slide Round Robin capped at 6 with 12 per side, $200, 3 heads, 50% payback, all proceeds go to Doc's family, buckles, shirts and hats to best 3 teams, free burgers, hot dogs and beverages, donate at gofund.me/dd4c1e7e3 if you cannot attend, presented with Tomahawk Saddlery, 2549 E C 476 Bushnell FL 33513, 954-520-2631",
-  },
-  {
-    src: "./december-20-christmas-roping-flyer.png",
-    alt: "Destiny Ranch Arena Christmas Roping flyer — Sunday December 20th, gates 8 AM, books 9 AM, rope 10 AM, 9.5 drawpot capped at 5.5, draw 6 for $300, add pick or draw $50, 3 heads, incentive on #6, 50% payback plus $1,200 gift card for the 12 best ranked ropers, buckles to top 3 teams and 3 best headers and heelers, followed by goat roping, Brazilian food trucks, Tomahawk Saddlery, family fun, reserve your spot at www.destinyrancharena.com or call/text Will 954-520-2631, 2549 E C 476 Bushnell FL",
-  },
-  {
-    src: "./january-9-10-team-roping-weekend-flyer.png",
-    alt: "Destiny Ranch Arena Team Roping Weekend flyer — Saturday January 9th #10.5 and Sunday January 10th #8.5, books 8:30 AM, rope 9:30 AM, draw 2 for $200, add pick or draw $100, 4 heads Saturday and 3 heads Sunday, 60% payback, up to $100,000 weekend payout, buckles to 1st, 2nd, 3rd on both days, two $15,000 12 x 6 ft LED screens for the high point roper of each day with 200 teams each day, food truck, family fun",
+    src: "./december-20-christmas-roping-flyer-v2.png",
+    alt: "Destiny Ranch Arena Christmas Roping flyer — Sunday December 20th, gates 8 AM, books 9 AM, rope 10 AM, 9.5 drawpot capped at 5.5, draw 6 for $300, add pick or draw $50, 3 heads, incentive on #6, buckle to 3 best headers and heelers, followed by goat roping, Brazilian food trucks, Tomahawk Saddlery, family fun, reserve your spot at www.destinyrancharena.com or call/text Will 954-520-2631, 2549 E C 476 Bushnell FL",
   },
 ];
 
 export const pastEventWinnerFlyers: PublicFlyer[] = [
+  {
+    src: "./december-12-winners-flyer.png",
+    alt: "Destiny Ranch Arena Saturday December 12 Team Roping winners flyer — Doc's Roping, 1st Drew Boies x Bronc Boies, 2nd Damian Valdera & Dylon Devine, 3rd Coy Muller & Will Faria, Round Robin 1st Mark Newsome & Lawson Horner, 2nd Antonio Bissoli & Daniel Teixeira, 3rd Antonio Bissoli & Cade Russo, next roping Sunday Dec 20th",
+  },
   {
     src: "./december-6-winners-flyer.png",
     alt: "Destiny Ranch Arena Sunday December 6 Team Roping winners flyer — #6 The Rookie, 1st Theodore Gomez & Jake Freeman, 2nd Pete Molinelli & Jimmy Willians, 3rd Dawn Falisi x Matt Lucas, Round Robin winner Kadu Amaral & Theodore Gomez, next roping Dec 13th",
